@@ -41,7 +41,7 @@ ext {
 	googleJavaFormatVersion = "2.0.0"
 	eclipseCdtVersion = "12.3"
 	greclipseVersion = "4.32"
-	blackVersion = "26.10.1"
+	blackVersion = "26.12.0"
 
 	latestReleasedVersion = {
 		def tempConfig = configurations.create("tempConfig_4e0253959df7d471")
