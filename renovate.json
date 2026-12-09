@@ -66,6 +66,11 @@
       "commitMessageTopic": "google-java-format"
     },
     {
+      "matchPackageNames": ["org.hipparchus:/.*/"],
+      "groupName": "hipparchus",
+      "commitMessageTopic": "hipparchus"
+    },
+    {
       "matchPackageNames": ["com.diffplug.spotless:spotless-eclipse-cdt"],
       "groupName": "spotless-eclipse-cdt",
       "commitMessageTopic": "spotless-eclipse-cdt"
