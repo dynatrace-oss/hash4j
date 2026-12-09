@@ -56,9 +56,9 @@
   ],
   "packageRules": [
     {
-      "matchPackageNames": ["black"],
-      "groupName": "black",
-      "commitMessageTopic": "black"
+      "matchDatasources": ["pypi"],
+      "groupName": "python",
+      "commitMessageTopic": "python"
     },
     {
       "matchPackageNames": ["com.google.googlejavaformat:google-java-format"],
