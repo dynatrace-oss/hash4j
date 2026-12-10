@@ -56,6 +56,22 @@
   ],
   "packageRules": [
     {
+      "matchPackageNames": [
+        "org.junit.jupiter:junit-jupiter-api",
+        "org.junit.jupiter:junit-jupiter-engine",
+        "org.junit.jupiter:junit-jupiter-params",
+        "org.junit.platform:junit-platform-launcher"
+      ],
+      "allowedVersions": "<6.0.0"
+    },
+    {
+      "matchPackageNames": [
+        "org.hipparchus:hipparchus-stat",
+        "org.hipparchus:hipparchus-optim"
+      ],
+      "allowedVersions": "<5.0.0"
+    },
+    {
       "matchPackageNames": ["black"],
       "groupName": "black",
       "commitMessageTopic": "black"

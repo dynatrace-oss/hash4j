@@ -62,8 +62,8 @@ dependencies {
 	testImplementation("org.junit.jupiter:junit-jupiter-params:5.14.4") // upgrade to version 6 requires Java 17
 	testRuntimeOnly("org.junit.platform:junit-platform-launcher:1.14.4") // upgrade to version 6 requires Java 17
 	testImplementation("org.assertj:assertj-core:3.27.7")
-	testImplementation("org.hipparchus:hipparchus-stat:4.1")
-	testImplementation("org.hipparchus:hipparchus-optim:4.1")
+	testImplementation("org.hipparchus:hipparchus-stat:4.1") // upgrade to version 5 requires Java 21
+	testImplementation("org.hipparchus:hipparchus-optim:4.1") // upgrade to version 5 requires Java 21
 	testImplementation("com.google.guava:guava:33.7.2-jre")
 	testImplementation("commons-codec:commons-codec:1.23.0")
 	testImplementation("net.openhft:zero-allocation-hashing:2026.0")
