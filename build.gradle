@@ -57,10 +57,10 @@ group = "com.dynatrace.hash4j"
 version = providers.gradleProperty("releaseVersion").getOrElse("SNAPSHOT")
 
 dependencies {
-	testImplementation("org.junit.jupiter:junit-jupiter-api:5.14.4") // upgrade to version 6 requires Java 17
-	testRuntimeOnly("org.junit.jupiter:junit-jupiter-engine:5.14.4") // upgrade to version 6 requires Java 17
-	testImplementation("org.junit.jupiter:junit-jupiter-params:5.14.4") // upgrade to version 6 requires Java 17
-	testRuntimeOnly("org.junit.platform:junit-platform-launcher:1.14.4") // upgrade to version 6 requires Java 17
+	testImplementation("org.junit.jupiter:junit-jupiter-api:5.14.5") // upgrade to version 6 requires Java 17
+	testRuntimeOnly("org.junit.jupiter:junit-jupiter-engine:5.14.5") // upgrade to version 6 requires Java 17
+	testImplementation("org.junit.jupiter:junit-jupiter-params:5.14.5") // upgrade to version 6 requires Java 17
+	testRuntimeOnly("org.junit.platform:junit-platform-launcher:1.14.5") // upgrade to version 6 requires Java 17
 	testImplementation("org.assertj:assertj-core:3.27.7")
 	testImplementation("org.hipparchus:hipparchus-stat:4.1") // upgrade to version 5 requires Java 21
 	testImplementation("org.hipparchus:hipparchus-optim:4.1") // upgrade to version 5 requires Java 21
@@ -70,7 +70,7 @@ dependencies {
 	testImplementation("com.appmattus.crypto:cryptohash:2.0.0")
 	testImplementation("org.greenrobot:essentials:3.1.0")
 	testImplementation("com.sangupta:murmur:1.0.0")
-	testImplementation("at.yawk.lz4:lz4-java:1.14.1")
+	testImplementation("at.yawk.lz4:lz4-java:1.15.0")
 	errorprone("com.google.errorprone:error_prone_core:2.53.0")
 }
 

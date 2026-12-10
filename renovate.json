@@ -72,14 +72,19 @@
       "allowedVersions": "<5.0.0"
     },
     {
-      "matchPackageNames": ["black"],
-      "groupName": "black",
-      "commitMessageTopic": "black"
+      "matchDatasources": ["pypi"],
+      "groupName": "python",
+      "commitMessageTopic": "python"
     },
     {
       "matchPackageNames": ["com.google.googlejavaformat:google-java-format"],
       "groupName": "google-java-format",
       "commitMessageTopic": "google-java-format"
+    },
+    {
+      "matchPackageNames": ["org.hipparchus:/.*/"],
+      "groupName": "hipparchus",
+      "commitMessageTopic": "hipparchus"
     },
     {
       "matchPackageNames": ["com.diffplug.spotless:spotless-eclipse-cdt"],
