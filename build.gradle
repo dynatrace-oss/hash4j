@@ -66,7 +66,7 @@ dependencies {
 	testImplementation("org.hipparchus:hipparchus-optim:4.1") // upgrade to version 5 requires Java 21
 	testImplementation("com.google.guava:guava:33.7.2-jre")
 	testImplementation("commons-codec:commons-codec:1.23.0")
-	testImplementation("net.openhft:zero-allocation-hashing:2026.0")
+	testImplementation("net.openhft:zero-allocation-hashing:2026.1")
 	testImplementation("com.appmattus.crypto:cryptohash:2.0.0")
 	testImplementation("org.greenrobot:essentials:3.1.0")
 	testImplementation("com.sangupta:murmur:1.0.0")
