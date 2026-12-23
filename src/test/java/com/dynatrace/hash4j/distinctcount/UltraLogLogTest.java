@@ -134,6 +134,43 @@ class UltraLogLogTest extends DistinctCounterTest<UltraLogLog, UltraLogLog.Estim
   }
 
   @Test
+  void testMergeOfAllValidRegisterPairs() {
+    int smallestRegisterValue = (MIN_P << 2) - 4;
+    byte[] validRegisters = new byte[257 - smallestRegisterValue]; // the first one is 0
+    for (int i = 1; i < validRegisters.length; ++i) {
+      validRegisters[i] = (byte) (smallestRegisterValue + i - 1);
+    }
+
+    SplittableRandom random = new SplittableRandom(0x5b3c9d1e7f2a4860L);
+    byte[] state1 = new byte[8];
+    byte[] state2 = new byte[8];
+    byte[] expected = new byte[8];
+    for (int pos = 0; pos < 8; ++pos) {
+      for (byte register1 : validRegisters) {
+        for (byte register2 : validRegisters) {
+          // random neighbors, to detect if registers influence each other
+          for (int i = 0; i < 8; ++i) {
+            state1[i] = validRegisters[random.nextInt(validRegisters.length)];
+            state2[i] = validRegisters[random.nextInt(validRegisters.length)];
+          }
+          state1[pos] = register1;
+          state2[pos] = register2;
+          for (int i = 0; i < 8; ++i) {
+            // pack is not defined for 0
+            expected[i] =
+                (state1[i] == 0 && state2[i] == 0)
+                    ? 0
+                    : UltraLogLog.pack(
+                        UltraLogLog.unpack(state1[i]) | UltraLogLog.unpack(state2[i]));
+          }
+          UltraLogLog sketch = UltraLogLog.wrap(state1).add(UltraLogLog.wrap(state2));
+          assertThat(sketch.getState()).isEqualTo(expected);
+        }
+      }
+    }
+  }
+
+  @Test
   void testSmallestRegisterValues() {
     for (int p = MIN_P; p <= MAX_P; ++p) {
       long hashPrefix1 = 1L << (p - 1);

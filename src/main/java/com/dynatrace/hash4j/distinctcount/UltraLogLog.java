@@ -19,6 +19,8 @@ import static com.dynatrace.hash4j.distinctcount.DistinctCountUtil.checkPrecisio
 import static com.dynatrace.hash4j.distinctcount.DistinctCountUtil.getUnexpectedStateLengthException;
 import static com.dynatrace.hash4j.distinctcount.DistinctCountUtil.isUnsignedPowerOfTwo;
 import static com.dynatrace.hash4j.distinctcount.DistinctCountUtil.unsignedLongToDouble;
+import static com.dynatrace.hash4j.internal.ByteArrayUtil.getLong;
+import static com.dynatrace.hash4j.internal.ByteArrayUtil.setLong;
 import static java.lang.Math.pow;
 import static java.lang.Math.sqrt;
 import static java.util.Objects.requireNonNull;
@@ -65,6 +67,12 @@ public final class UltraLogLog implements DistinctCounter<UltraLogLog, UltraLogL
 
   private static final int MIN_STATE_SIZE = 1 << MIN_P;
   private static final int MAX_STATE_SIZE = 1 << MAX_P;
+
+  private static final long EACH_BYTE_0X01 = 0x0101010101010101L;
+  private static final long EACH_BYTE_0X3F = 0x3F3F3F3F3F3F3F3FL;
+  private static final long EACH_BYTE_0X7F = 0x7F7F7F7F7F7F7F7FL;
+  private static final long EACH_BYTE_0X80 = 0x8080808080808080L;
+  private static final long EACH_BYTE_0X82 = 0x8282828282828282L;
 
   private final byte[] state;
 
@@ -298,10 +306,11 @@ public final class UltraLogLog implements DistinctCounter<UltraLogLog, UltraLogL
     if (otherData.length < state.length) {
       throw new IllegalArgumentException("other has smaller precision");
     } else if (otherData.length == state.length) {
-      for (int i = 0; i < state.length; ++i) {
-        byte otherR = otherData[i];
-        if (otherR != 0) {
-          state[i] = pack(unpack(state[i]) | unpack(otherR));
+      // the state length is a multiple of 8, because it is a power of two and not less than 2^MIN_P
+      for (int i = 0; i < state.length; i += 8) {
+        long otherRegisters = getLong(otherData, i);
+        if (otherRegisters != 0) {
+          setLong(state, i, mergeRegisters(getLong(state, i), otherRegisters));
         }
       }
     } else {
@@ -336,6 +345,56 @@ public final class UltraLogLog implements DistinctCounter<UltraLogLog, UltraLogL
   static byte pack(long hashPrefix) {
     int nlz = Long.numberOfLeadingZeros(hashPrefix) + 1;
     return (byte) ((-nlz << 2) | ((hashPrefix << nlz) >>> 62));
+  }
+
+  /**
+   * Merges 8 registers at once, where each byte of the arguments is a register.
+   *
+   * <p>The upper 6 bits of a register are the position of the leading 1-bit of the unpacked hash
+   * prefix, the lower 2 bits are the 2 bits following it. The merged register is therefore the one
+   * with the higher position, combined with those bits of the other one that fall into the same 2
+   * bits. There are such bits only if the other position is at most 2 lower.
+   *
+   * <p>Registers must be either 0 or at least 8. This is always the case, because only bits at
+   * position {@code p - 1} or higher are ever set, which is at least {@code MIN_P - 1 = 2}.
+   *
+   * @param a 8 registers
+   * @param b 8 registers
+   * @return the 8 merged registers
+   */
+  private static long mergeRegisters(long a, long b) {
+    long positionA = (a >>> 2) & EACH_BYTE_0X3F;
+    long positionB = (b >>> 2) & EACH_BYTE_0X3F;
+
+    // The most significant bit of a byte is set, if positionA is not less than positionB. As
+    // positions are less than 0x80, there are no borrows between bytes.
+    long isNotLess = ((positionA | EACH_BYTE_0X80) - positionB) & EACH_BYTE_0X80;
+
+    // 0xFF for each byte where this bit is set, to select the register with the higher position
+    long mask = (isNotLess << 1) - (isNotLess >>> 7);
+    long swap = (a ^ b) & mask;
+    long high = b ^ swap;
+    long low = a ^ swap;
+
+    long lowPosition = (low >>> 2) & EACH_BYTE_0X3F;
+    long distance = ((high >>> 2) & EACH_BYTE_0X3F) - lowPosition;
+
+    // 1 for each byte where the distance is at most 2 and the lower register is not empty. The
+    // latter matters, because an empty register looks like position 0, which is at distance 2 from
+    // the smallest possible position.
+    long isRelevant =
+        ((EACH_BYTE_0X82 - distance) & (lowPosition + EACH_BYTE_0X7F) & EACH_BYTE_0X80) >>> 7;
+
+    // The bits of the lower register that fall into the lower 2 bits of the result:
+    // distance 0: its lower 2 bits
+    // distance 1: its leading bit and the bit following it
+    // distance 2: 0 and its leading bit
+    long bits =
+        (low & ~distance)
+            | (distance << 1)
+            | ((low >>> 1) & distance & EACH_BYTE_0X01)
+            | (distance >>> 1);
+    return high | (bits & (isRelevant * 3));
   }
 
   /**
